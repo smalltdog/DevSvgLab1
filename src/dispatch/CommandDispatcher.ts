@@ -11,6 +11,7 @@ import { AddToCommand } from '../command/AddToCommand';
 import { FrontBackCommand } from '../command/FrontBackCommand';
 import { FileIo } from '../io/FileIo';
 import { SvgParser } from '../io/SvgParser';
+import { renderTree, renderShow } from '../render/Render';
 import { CliError } from '../util/errors';
 import { fmt, toNum } from '../util/format';
 import { SvgDocument } from '../model/SvgDocument';
@@ -36,9 +37,8 @@ const HELP_TEXT = `Commands:
 Types: rect, circle, ellipse, line, text, g`;
 
 /**
- * 命令分发器：命令名 → 实现。
- * 系统两处"按名字分派"之一（另一处为图形工厂）。
- * 编辑命令构造 Command 对象执行并压栈；显示/文档类命令直接处理。
+ * 命令分发器：命令名 → 实现（系统两处"按名字分派"之一，另一处为图形工厂）。
+ * 编辑类命令构造 Command 对象执行并压栈；文档类/显示类命令直接处理。
  */
 export class CommandDispatcher {
   dispatch(tokens: string[], ctx: Context): string {
@@ -74,6 +74,10 @@ export class CommandDispatcher {
           return this.execEdit(FrontBackCommand.parse(args, true), ctx);
         case 'back':
           return this.execEdit(FrontBackCommand.parse(args, false), ctx);
+        case 'tree':
+          return this.tree(args, ctx);
+        case 'show':
+          return this.show(args, ctx);
         case 'help':
           return HELP_TEXT;
         case 'undo':
@@ -146,6 +150,18 @@ export class CommandDispatcher {
     doc.height = h;
     ctx.ioLocked = true;
     return `canvas resized to ${fmt(w)}x${fmt(h)}`;
+  }
+
+  private tree(args: string[], ctx: Context): string {
+    const doc = ctx.requireDocument();
+    if (args.length > 1) throw new CliError('usage: tree [id]');
+    return renderTree(doc, args[0]);
+  }
+
+  private show(args: string[], ctx: Context): string {
+    const doc = ctx.requireDocument();
+    if (args.length !== 1) throw new CliError('usage: show <id>');
+    return renderShow(doc, args[0]);
   }
 
   private undo(ctx: Context): string {
