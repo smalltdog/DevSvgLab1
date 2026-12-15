@@ -3,7 +3,6 @@ import { Command } from './Command';
 import { Container } from '../model/Container';
 import { Shape } from '../model/Shape';
 import { CliError } from '../util/errors';
-import { isDescendant } from '../util/relations';
 
 interface OriginalPos {
   member: Shape;
@@ -37,7 +36,7 @@ export class GroupCommand implements Command {
     for (const a of members) {
       if (a instanceof Container) {
         for (const b of members) {
-          if (a !== b && isDescendant(a, b)) {
+          if (a !== b && a.isAncestorOf(b)) {
             throw new CliError(`cannot group a container into its own descendant: ${a.id}`);
           }
         }

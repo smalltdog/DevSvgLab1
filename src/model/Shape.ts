@@ -25,6 +25,17 @@ export abstract class Shape {
     return `${this.kind}#${this.id}`;
   }
 
+  /** node 是否为 this 的后代（沿 parent 链向上查找） */
+  isAncestorOf(node: Shape): boolean {
+    const self: Shape = this;
+    let p = node.parent;
+    while (p) {
+      if (p === self) return true;
+      p = p.parent;
+    }
+    return false;
+  }
+
   /** 平移（叶子改自身坐标，容器递归子节点） */
   abstract translate(dx: number, dy: number): void;
 

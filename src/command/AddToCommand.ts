@@ -2,7 +2,6 @@ import { Context } from './Context';
 import { Command } from './Command';
 import { Container } from '../model/Container';
 import { CliError } from '../util/errors';
-import { isDescendant } from '../util/relations';
 
 /** addto <gid> <id>：把已有图形移入容器（作为最后一个子节点） */
 export class AddToCommand implements Command {
@@ -27,7 +26,7 @@ export class AddToCommand implements Command {
     const shape = doc.find(this.id);
     if (!shape) throw new CliError(`no such shape: ${this.id}`);
     if (shape === target) throw new CliError(`cannot add a container into itself: ${this.id}`);
-    if (shape instanceof Container && isDescendant(shape, target)) {
+    if (shape instanceof Container && shape.isAncestorOf(target)) {
       throw new CliError(`cannot add a container into its own descendant: ${this.id}`);
     }
     if (!shape.parent) throw new CliError(`no such shape: ${this.id}`);

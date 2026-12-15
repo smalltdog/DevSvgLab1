@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "build": "tsc",
-    "cli": "tsc && node dist/main.js"
+    "cli": "tsc && node dist/main.js",
+    "test": "tsc && node dist/test/run.js"
   },
   "license": "UNLICENSED",
   "devDependencies": {
