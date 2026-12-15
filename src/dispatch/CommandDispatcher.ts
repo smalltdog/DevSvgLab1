@@ -9,6 +9,8 @@ import { GroupCommand } from '../command/GroupCommand';
 import { UngroupCommand } from '../command/UngroupCommand';
 import { AddToCommand } from '../command/AddToCommand';
 import { FrontBackCommand } from '../command/FrontBackCommand';
+import { FileIo } from '../io/FileIo';
+import { SvgParser } from '../io/SvgParser';
 import { CliError } from '../util/errors';
 import { fmt, toNum } from '../util/format';
 import { SvgDocument } from '../model/SvgDocument';
@@ -46,6 +48,12 @@ export class CommandDispatcher {
       switch (name) {
         case 'init':
           return this.init(args, ctx);
+        case 'read':
+          return this.read(args, ctx);
+        case 'save':
+          return this.save(args, ctx);
+        case 'canvas':
+          return this.canvas(args, ctx);
         case 'create':
           return this.execEdit(CreateCommand.parse(args), ctx);
         case 'delete':
@@ -99,6 +107,45 @@ export class CommandDispatcher {
     ctx.history.clear();
     ctx.ioLocked = true;
     return `canvas ${fmt(w)}x${fmt(h)} created`;
+  }
+
+  private read(args: string[], ctx: Context): string {
+    if (args.length !== 1) throw new CliError('usage: read <file.svg>');
+    const path = args[0];
+    const xml = FileIo.read(path);
+    const { document, warnings } = SvgParser.parse(xml);
+    ctx.document = document;
+    ctx.currentFile = path;
+    ctx.history.clear();
+    ctx.ioLocked = true;
+    const lines = warnings.map((w) => `warning: ${w}`);
+    lines.push(`read ${path} (${document.countElements()} elements)`);
+    return lines.join('\n');
+  }
+
+  private save(args: string[], ctx: Context): string {
+    if (args.length > 1) throw new CliError('usage: save [file.svg]');
+    const doc = ctx.requireDocument();
+    let path = args[0];
+    if (path === undefined) {
+      if (!ctx.currentFile) throw new CliError('no file to save to');
+      path = ctx.currentFile;
+    }
+    FileIo.write(path, doc.toSVG());
+    ctx.ioLocked = true;
+    return `saved to ${path} (${doc.countElements()} elements)`;
+  }
+
+  private canvas(args: string[], ctx: Context): string {
+    const doc = ctx.requireDocument();
+    if (args.length === 0) return `canvas ${fmt(doc.width)}x${fmt(doc.height)}`;
+    if (args.length !== 2) throw new CliError('usage: canvas [w] [h]');
+    const w = toNum(args[0]);
+    const h = toNum(args[1]);
+    doc.width = w;
+    doc.height = h;
+    ctx.ioLocked = true;
+    return `canvas resized to ${fmt(w)}x${fmt(h)}`;
   }
 
   private undo(ctx: Context): string {
