@@ -23,9 +23,10 @@ export class Container extends Shape {
     for (const c of this.children) c.scaleBy(factor);
   }
 
-  setAttr(name: string, value: string): void {
-    if (this.setCommon(name, value)) return;
-    this.unknown(name);
+  setAttr(name: string, value: string): string | null {
+    const c = this.setCommon(name, value);
+    if (c !== undefined) return c;
+    return this.unknown(name);
   }
 
   geometryAttrs(): Array<[string, string]> {

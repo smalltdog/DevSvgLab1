@@ -1,4 +1,10 @@
 import { Context } from '../command/Context';
+import type { Command } from '../command/Command';
+import { CreateCommand } from '../command/CreateCommand';
+import { DeleteCommand } from '../command/DeleteCommand';
+import { MoveCommand } from '../command/MoveCommand';
+import { ScaleCommand } from '../command/ScaleCommand';
+import { SetCommand } from '../command/SetCommand';
 import { CliError } from '../util/errors';
 import { fmt, toNum } from '../util/format';
 import { SvgDocument } from '../model/SvgDocument';
@@ -36,6 +42,16 @@ export class CommandDispatcher {
       switch (name) {
         case 'init':
           return this.init(args, ctx);
+        case 'create':
+          return this.execEdit(CreateCommand.parse(args), ctx);
+        case 'delete':
+          return this.execEdit(DeleteCommand.parse(args), ctx);
+        case 'move':
+          return this.execEdit(MoveCommand.parse(args), ctx);
+        case 'scale':
+          return this.execEdit(ScaleCommand.parse(args), ctx);
+        case 'set':
+          return this.execEdit(SetCommand.parse(args), ctx);
         case 'help':
           return HELP_TEXT;
         case 'undo':
@@ -49,6 +65,13 @@ export class CommandDispatcher {
       if (e instanceof CliError) return `error: ${e.message}`;
       throw e;
     }
+  }
+
+  private execEdit(cmd: Command, ctx: Context): string {
+    const msg = cmd.execute(ctx);
+    ctx.history.push(cmd);
+    ctx.ioLocked = false;
+    return msg;
   }
 
   private init(args: string[], ctx: Context): string {

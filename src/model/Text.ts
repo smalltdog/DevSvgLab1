@@ -24,22 +24,27 @@ export class Text extends Shape {
     this.y *= factor;
   }
 
-  setAttr(name: string, value: string): void {
-    if (this.setCommon(name, value)) return;
+  setAttr(name: string, value: string): string | null {
+    const c = this.setCommon(name, value);
+    if (c !== undefined) return c;
     if (name === 'text') {
+      const o = this.content;
       this.content = value;
-      return;
+      return o;
     }
-    const n = toNum(value);
     switch (name) {
-      case 'x':
-        this.x = n;
-        return;
-      case 'y':
-        this.y = n;
-        return;
+      case 'x': {
+        const o = this.x;
+        this.x = toNum(value);
+        return fmt(o);
+      }
+      case 'y': {
+        const o = this.y;
+        this.y = toNum(value);
+        return fmt(o);
+      }
       default:
-        this.unknown(name);
+        return this.unknown(name);
     }
   }
 

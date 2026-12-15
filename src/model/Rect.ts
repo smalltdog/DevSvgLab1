@@ -32,24 +32,32 @@ export class Rect extends Shape {
     this.height *= factor;
   }
 
-  setAttr(name: string, value: string): void {
-    if (this.setCommon(name, value)) return;
-    const n = toNum(value);
+  setAttr(name: string, value: string): string | null {
+    const c = this.setCommon(name, value);
+    if (c !== undefined) return c;
     switch (name) {
-      case 'x':
-        this.x = n;
-        return;
-      case 'y':
-        this.y = n;
-        return;
-      case 'width':
-        this.width = n;
-        return;
-      case 'height':
-        this.height = n;
-        return;
+      case 'x': {
+        const o = this.x;
+        this.x = toNum(value);
+        return fmt(o);
+      }
+      case 'y': {
+        const o = this.y;
+        this.y = toNum(value);
+        return fmt(o);
+      }
+      case 'width': {
+        const o = this.width;
+        this.width = toNum(value);
+        return fmt(o);
+      }
+      case 'height': {
+        const o = this.height;
+        this.height = toNum(value);
+        return fmt(o);
+      }
       default:
-        this.unknown(name);
+        return this.unknown(name);
     }
   }
 

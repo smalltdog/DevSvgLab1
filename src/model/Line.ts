@@ -34,24 +34,32 @@ export class Line extends Shape {
     this.y2 *= factor;
   }
 
-  setAttr(name: string, value: string): void {
-    if (this.setCommon(name, value)) return;
-    const n = toNum(value);
+  setAttr(name: string, value: string): string | null {
+    const c = this.setCommon(name, value);
+    if (c !== undefined) return c;
     switch (name) {
-      case 'x1':
-        this.x1 = n;
-        return;
-      case 'y1':
-        this.y1 = n;
-        return;
-      case 'x2':
-        this.x2 = n;
-        return;
-      case 'y2':
-        this.y2 = n;
-        return;
+      case 'x1': {
+        const o = this.x1;
+        this.x1 = toNum(value);
+        return fmt(o);
+      }
+      case 'y1': {
+        const o = this.y1;
+        this.y1 = toNum(value);
+        return fmt(o);
+      }
+      case 'x2': {
+        const o = this.x2;
+        this.x2 = toNum(value);
+        return fmt(o);
+      }
+      case 'y2': {
+        const o = this.y2;
+        this.y2 = toNum(value);
+        return fmt(o);
+      }
       default:
-        this.unknown(name);
+        return this.unknown(name);
     }
   }
 

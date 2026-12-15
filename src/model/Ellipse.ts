@@ -32,24 +32,32 @@ export class Ellipse extends Shape {
     this.ry *= factor;
   }
 
-  setAttr(name: string, value: string): void {
-    if (this.setCommon(name, value)) return;
-    const n = toNum(value);
+  setAttr(name: string, value: string): string | null {
+    const c = this.setCommon(name, value);
+    if (c !== undefined) return c;
     switch (name) {
-      case 'cx':
-        this.cx = n;
-        return;
-      case 'cy':
-        this.cy = n;
-        return;
-      case 'rx':
-        this.rx = n;
-        return;
-      case 'ry':
-        this.ry = n;
-        return;
+      case 'cx': {
+        const o = this.cx;
+        this.cx = toNum(value);
+        return fmt(o);
+      }
+      case 'cy': {
+        const o = this.cy;
+        this.cy = toNum(value);
+        return fmt(o);
+      }
+      case 'rx': {
+        const o = this.rx;
+        this.rx = toNum(value);
+        return fmt(o);
+      }
+      case 'ry': {
+        const o = this.ry;
+        this.ry = toNum(value);
+        return fmt(o);
+      }
       default:
-        this.unknown(name);
+        return this.unknown(name);
     }
   }
 

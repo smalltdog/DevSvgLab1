@@ -20,6 +20,11 @@ export abstract class Shape {
   /** 类型名：rect / circle / ellipse / line / text / g */
   abstract get kind(): string;
 
+  /** 显示用标签：kind#id */
+  label(): string {
+    return `${this.kind}#${this.id}`;
+  }
+
   /** 平移（叶子改自身坐标，容器递归子节点） */
   abstract translate(dx: number, dy: number): void;
 
@@ -29,8 +34,8 @@ export abstract class Shape {
   /** 主定位点（move 反馈用）；容器返回 null */
   abstract position(): [number, number] | null;
 
-  /** 设置白名单属性；未知属性抛 CliError("unknown attribute: ...") */
-  abstract setAttr(name: string, value: string): void;
+  /** 设置白名单属性；返回旧值（null = 此前未设置），未知属性抛 CliError */
+  abstract setAttr(name: string, value: string): string | null;
 
   /** 几何属性（show 用），返回 [名称, 值] 列表 */
   abstract geometryAttrs(): Array<[string, string]>;
@@ -55,21 +60,31 @@ export abstract class Shape {
   /** 序列化为 SVG 片段（含缩进） */
   abstract toSVG(indent: string): string;
 
-  /** 处理公共表现属性；命中返回 true，否则 false 交由子类处理 */
-  protected setCommon(name: string, value: string): boolean {
+  /** 处理公共表现属性；命中返回旧值，未命中返回 undefined 交由子类处理 */
+  protected setCommon(name: string, value: string): string | null | undefined {
     if (name === 'fill') {
+      const o = this.fill;
       this.fill = value;
-      return true;
+      return o;
     }
     if (name === 'stroke') {
+      const o = this.stroke;
       this.stroke = value;
-      return true;
+      return o;
     }
     if (name === 'stroke-width') {
+      const o = this.strokeWidth;
       this.strokeWidth = value;
-      return true;
+      return o;
     }
-    return false;
+    return undefined;
+  }
+
+  /** 清空表现属性（set 撤销恢复"未设置"态） */
+  clearAttr(name: string): void {
+    if (name === 'fill') this.fill = null;
+    else if (name === 'stroke') this.stroke = null;
+    else if (name === 'stroke-width') this.strokeWidth = null;
   }
 
   /** 已设置的样式属性序列化片段 */
