@@ -1,0 +1,76 @@
+import { Context } from '../command/Context';
+import { CliError } from '../util/errors';
+import { fmt, toNum } from '../util/format';
+import { SvgDocument } from '../model/SvgDocument';
+
+const HELP_TEXT = `Commands:
+  init [w] [h]                        新建空画布（默认 800x600）
+  read <file.svg>                     读入 SVG 文件为当前文档
+  save [file.svg]                     保存当前文档（无参数保存到读入路径）
+  canvas [w] [h]                      显示/修改画布尺寸
+  create <type> <id> [params...] [in <containerId>]   创建图形
+  delete <id>                         删除图形（容器连同子孙）
+  move <id> <dx> <dy>                 平移
+  scale <id> <factor>                 等比缩放
+  set <id> <attr> <value>             设置属性
+  group <newGid> <id1> <id2>...       新建容器并收编图形
+  ungroup <gid>                       解散容器
+  addto <gid> <id>                    移动图形入容器（末尾）
+  front <id> / back <id>              调整 z-order（同级最前/最后）
+  tree [id]                           结构树
+  show <id>                           属性明细
+  undo / redo                         撤销 / 重做
+  help                                显示帮助
+Types: rect, circle, ellipse, line, text, g`;
+
+/**
+ * 命令分发器：命令名 → 实现。
+ * 系统两处"按名字分派"之一（另一处为图形工厂）。
+ * 编辑命令构造 Command 对象执行并压栈；显示/文档类命令直接处理。
+ */
+export class CommandDispatcher {
+  dispatch(tokens: string[], ctx: Context): string {
+    if (tokens.length === 0) return '';
+    const [name, ...args] = tokens;
+    try {
+      switch (name) {
+        case 'init':
+          return this.init(args, ctx);
+        case 'help':
+          return HELP_TEXT;
+        case 'undo':
+          return this.undo(ctx);
+        case 'redo':
+          return this.redo(ctx);
+        default:
+          return `error: unknown command: ${name}`;
+      }
+    } catch (e) {
+      if (e instanceof CliError) return `error: ${e.message}`;
+      throw e;
+    }
+  }
+
+  private init(args: string[], ctx: Context): string {
+    if (args.length > 2) throw new CliError('usage: init [w] [h]');
+    let w = 800;
+    let h = 600;
+    if (args.length >= 1) w = toNum(args[0]);
+    if (args.length >= 2) h = toNum(args[1]);
+    ctx.document = new SvgDocument(w, h);
+    ctx.currentFile = null;
+    ctx.history.clear();
+    ctx.ioLocked = true;
+    return `canvas ${fmt(w)}x${fmt(h)} created`;
+  }
+
+  private undo(ctx: Context): string {
+    if (ctx.ioLocked) throw new CliError('undo not allowed after io command');
+    return ctx.history.undo(ctx);
+  }
+
+  private redo(ctx: Context): string {
+    if (ctx.ioLocked) throw new CliError('redo not allowed after io command');
+    return ctx.history.redo(ctx);
+  }
+}
