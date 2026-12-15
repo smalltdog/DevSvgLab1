@@ -5,6 +5,10 @@ import { DeleteCommand } from '../command/DeleteCommand';
 import { MoveCommand } from '../command/MoveCommand';
 import { ScaleCommand } from '../command/ScaleCommand';
 import { SetCommand } from '../command/SetCommand';
+import { GroupCommand } from '../command/GroupCommand';
+import { UngroupCommand } from '../command/UngroupCommand';
+import { AddToCommand } from '../command/AddToCommand';
+import { FrontBackCommand } from '../command/FrontBackCommand';
 import { CliError } from '../util/errors';
 import { fmt, toNum } from '../util/format';
 import { SvgDocument } from '../model/SvgDocument';
@@ -52,6 +56,16 @@ export class CommandDispatcher {
           return this.execEdit(ScaleCommand.parse(args), ctx);
         case 'set':
           return this.execEdit(SetCommand.parse(args), ctx);
+        case 'group':
+          return this.execEdit(GroupCommand.parse(args), ctx);
+        case 'ungroup':
+          return this.execEdit(UngroupCommand.parse(args), ctx);
+        case 'addto':
+          return this.execEdit(AddToCommand.parse(args), ctx);
+        case 'front':
+          return this.execEdit(FrontBackCommand.parse(args, true), ctx);
+        case 'back':
+          return this.execEdit(FrontBackCommand.parse(args, false), ctx);
         case 'help':
           return HELP_TEXT;
         case 'undo':

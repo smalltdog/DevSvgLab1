@@ -7,6 +7,9 @@ import { Shape } from './Shape';
 export class Container extends Shape {
   readonly children: Shape[] = [];
 
+  /** 复合图形标记（如 box）；Phase 1 恒为 null，插件阶段用于拒绝 ungroup */
+  dataKind: string | null = null;
+
   get kind(): string {
     return 'g';
   }
